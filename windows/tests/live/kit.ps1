@@ -27,6 +27,7 @@ public static class Win {
   public static string Class(IntPtr h) { var b = new StringBuilder(256); GetClassName(h, b, 256); return b.ToString(); }
   /// Visible top-level windows from front to back. pid 0 means all.
   public static IntPtr[] Of(uint pid) { var l = new List<IntPtr>(); EnumWindows((h, _) => { uint p; GetWindowThreadProcessId(h, out p); if ((pid == 0 || p == pid) && IsWindowVisible(h)) l.Add(h); return true; }, IntPtr.Zero); return l.ToArray(); }
+  public static bool OnScreen(IntPtr h, int wide) { Rect r; GetWindowRect(h, out r); return r.Right - r.Left >= wide && r.Left >= 0 && r.Top >= 0; }
   /// Presses keys together: Keys(0x11, 0x12, 0x4C) is Ctrl+Alt+L.
   public static void Keys(params byte[] k) { foreach (var x in k) keybd_event(x, 0, 0, UIntPtr.Zero); System.Threading.Thread.Sleep(60); Array.Reverse(k); foreach (var x in k) keybd_event(x, 0, 2, UIntPtr.Zero); }
   public static void Click(int x, int y) { SetCursorPos(x, y); System.Threading.Thread.Sleep(80); mouse_event(2, 0, 0, 0, UIntPtr.Zero); mouse_event(4, 0, 0, 0, UIntPtr.Zero); }
@@ -66,7 +67,7 @@ function LikeAPerson([switch]$NoPanel) {
   Check 'starts with its real data folder' ((Until 20 { (Test-Path "$home1/log.txt") -and (Select-String -Path "$home1/log.txt" -Pattern 'started' -Quiet) }) -and -not $p.HasExited)
   Start-Sleep 2; $q = Start-Process $Exe -PassThru; $script:Started += $q
   Check 'a second copy gives way to the first' ($q.WaitForExit(15000) -and -not $p.HasExited)
-  if (-not $NoPanel) { Check 'and the first one shows itself' (Until 10 { [Win]::Of($p.Id) | Where-Object { [Win]::Title($_) -eq 'Lanterna' -and ($r = New-Object Win+Rect; [Win]::GetWindowRect($_, [ref]$r); $r.Right - $r.Left -gt 200 -and $r.Left -ge 0) } }); Picture 'like-a-person' | Out-Null }
+  if (-not $NoPanel) { Check 'and the first one shows itself' (Until 10 { [Win]::Of($p.Id) | Where-Object { [Win]::Title($_) -eq 'Lanterna' -and [Win]::OnScreen($_, 200) } }); Picture 'like-a-person' | Out-Null }
   $bad = Select-String -Path "$home1/log.txt" -Pattern 'unhandled|fatal'; Check 'no errors in its log' (-not $bad) "$bad"
   StopApp $p
 }
