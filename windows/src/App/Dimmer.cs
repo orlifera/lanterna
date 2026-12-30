@@ -2,9 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Windows.Controls;
-using System.Windows.Interop;
-using System.Windows.Media;
 using System.Windows.Threading;
 using Kit;
 using Lanterna.Core;
@@ -16,7 +13,7 @@ sealed class Dimmer
 {
     readonly Store<AppState> store; readonly string mensola; readonly Native.WinEventProc hear;
     readonly DispatcherTimer fader = new() { Interval = TimeSpan.FromMilliseconds(15) };
-    List<HwndSource> sheets = []; nint under; double level, want; DateTime stamp; MensolaFocus focus; bool shown;
+    List<Sheet> sheets = []; nint under; double level, want; DateTime stamp; MensolaFocus focus; bool shown;
     /// The program in use, such as "notepad.exe", and its name for people.
     public (string File, string Name)? App { get; private set; }
     public bool Focusing => focus.Active(DateTimeOffset.Now);
@@ -39,15 +36,7 @@ sealed class Dimmer
     void Build()
     {
         sheets.ForEach(s => s.Dispose()); level = 0; want = 0; under = 0; shown = false;
-        sheets = Display.All().Select(d =>
-        {
-            var s = new HwndSource(new HwndSourceParameters("Lanterna")
-            {
-                WindowStyle = unchecked((int)Native.WS_POPUP), PositionX = d.Bounds.Left, PositionY = d.Bounds.Top, Width = d.Bounds.Width, Height = d.Bounds.Height,
-                ExtendedWindowStyle = (int)(Native.WS_EX_LAYERED | Native.WS_EX_TRANSPARENT | Native.WS_EX_TOOLWINDOW | Native.WS_EX_NOACTIVATE),
-            }) { RootVisual = new Border { Background = Brushes.Black } };
-            Native.SetLayeredWindowAttributes(s.Handle, 0, 0, Native.LWA_ALPHA); return s;
-        }).ToList();
+        sheets = Display.All().Select(d => new Sheet(d.Bounds, System.Drawing.Color.Black)).ToList();
         Update();
     }
     void ReadFocus()
@@ -101,7 +90,7 @@ sealed class Dimmer
     void Step() { level = Math.Abs(want - level) < 0.03 ? want : level + (want - level) * 0.22; Show(); if (level == want) fader.Stop(); }
     void Show()
     {
-        foreach (var s in sheets) Native.SetLayeredWindowAttributes(s.Handle, 0, (byte)Math.Round(level * 255), Native.LWA_ALPHA);
+        foreach (var s in sheets) s.Alpha(level);
         if (level == 0) { sheets.ForEach(s => Native.ShowWindow(s.Handle, 0)); shown = false; under = 0; }
     }
     /// For the pictures.
