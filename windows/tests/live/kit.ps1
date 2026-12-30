@@ -58,6 +58,18 @@ function Snapshot($name, $settings = '{}', $env = @{}) {
   if (-not $p.WaitForExit(40000)) { $p.Kill() }
   Check "picture $name" ((Test-Path "$Out/$name.png") -and (Get-Item "$Out/$name.png").Length -gt 1500)
 }
+# Copies the icon next to the clock, as the app drew it, into build/live/<name>.png.
+function TrayPicture($p, $name) { Check "icon $name" (Test-Path "$($p.Data)/tray.png"); Copy-Item "$($p.Data)/tray.png" "$Out/$name.png" -ErrorAction Ignore }
+# What a person does: opens the app with no test settings, and opens it again while it runs.
+function LikeAPerson([switch]$NoPanel) {
+  $home1 = "$env:APPDATA/Lanterna"; $p = Start-Process $Exe -PassThru; $script:Started += $p
+  Check 'starts with its real data folder' ((Until 20 { (Test-Path "$home1/log.txt") -and (Select-String -Path "$home1/log.txt" -Pattern 'started' -Quiet) }) -and -not $p.HasExited)
+  Start-Sleep 2; $q = Start-Process $Exe -PassThru; $script:Started += $q
+  Check 'a second copy gives way to the first' ($q.WaitForExit(15000) -and -not $p.HasExited)
+  if (-not $NoPanel) { Check 'and the first one shows itself' (Until 10 { [Win]::Of($p.Id) | Where-Object { [Win]::Title($_) -eq 'Lanterna' -and ($r = New-Object Win+Rect; [Win]::GetWindowRect($_, [ref]$r); $r.Right - $r.Left -gt 200 -and $r.Left -ge 0) } }); Picture 'like-a-person' | Out-Null }
+  $bad = Select-String -Path "$home1/log.txt" -Pattern 'unhandled|fatal'; Check 'no errors in its log' (-not $bad) "$bad"
+  StopApp $p
+}
 function OpenNotepad($x, $y, $w, $h) {
   $old = [Win]::Of(0); Start-Process notepad.exe; $script:np = [IntPtr]::Zero
   Until 20 { $script:np = [Win]::Of(0) | Where-Object { $_ -notin $old -and [Win]::Class($_) -eq 'Notepad' } | Select-Object -First 1; $script:np } | Out-Null

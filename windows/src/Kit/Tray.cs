@@ -38,6 +38,7 @@ public sealed class Tray : IDisposable
         t.Width = size; t.Height = size; t.TextAlignment = TextAlignment.Center;
         var png = Shot.Render(t, 1);
         using var s = new System.IO.MemoryStream(); var e = new PngBitmapEncoder(); e.Frames.Add(BitmapFrame.Create(png)); e.Save(s); s.Position = 0;
+        if (Host.CustomData is { } d) System.IO.File.WriteAllBytes(System.IO.Path.Combine(d, "tray.png"), s.ToArray()); // for the tests
         using var b = new Drawing.Bitmap(s); var old = handle; handle = b.GetHicon();
         icon.Icon = Drawing.Icon.FromHandle(handle); icon.Text = text.Length > 63 ? text[..63] : text; if (old != IntPtr.Zero) Native.DestroyIcon(old);
     }
