@@ -58,6 +58,8 @@ import Observation
         }, completionHandler: { MainActor.assumeIsolated { if self.level == 0 { self.sheets.forEach { $0.orderOut(nil) } } } })
     }
     #if DEBUG
+    /// For the pictures: Finder is in front, and nothing is dimmed.
+    func sample() { app = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.finder").first; readFocus() }
     var report: String { let l = Pane.onScreen().filter { $0.layer == 0 }.map(\.id); return "level \(level) under \(under.flatMap { l.firstIndex(of: $0) } ?? -1) sheets \(sheets.map { l.firstIndex(of: $0.windowNumber) ?? -1 }) alpha \(sheets.map(\.alphaValue)) focusing \(focusing)" }
     #endif
 }

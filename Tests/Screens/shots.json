@@ -1,0 +1,9 @@
+{
+  "app": "build/Build/Products/Debug/Lanterna.app/Contents/MacOS/Lanterna",
+  "env": {"LANTERNA_DATA": "$DATA", "LANTERNA_SNAPSHOT": "$OUT", "LANTERNA_MENSOLA": "$DATA/mensola.json"},
+  "shots": [
+    {"name": "panel-light", "env": {"SHOT_LOOK": "light"}, "files": {"state.json": {"strength": 0.35, "skipped": ["com.apple.finder"]}}},
+    {"name": "panel-dark-focusing", "env": {"SHOT_LOOK": "dark"}, "files": {"state.json": {"strength": 0.5}, "mensola.json": {"data": {"focus": {"running": true, "endsAt": 4102444800000}}}}},
+    {"name": "panel-off", "env": {"SHOT_LOOK": "light"}, "files": {"state.json": {"on": false, "followFocus": false}}}
+  ]
+}
