@@ -9,7 +9,7 @@ namespace Kit;
 public sealed class Flyout
 {
     readonly Func<UIElement> build; readonly double width;
-    Window? window; DateTime closed;
+    Window? window; DateTime closed, opened;
     public Flyout(double width, Func<UIElement> build) { this.width = width; this.build = build; }
     public bool Open => window?.IsVisible == true;
 
@@ -25,7 +25,8 @@ public sealed class Flyout
         if (window == null)
         {
             window = new Window { Title = Host.Name, WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize, ShowInTaskbar = false, Topmost = true, SizeToContent = SizeToContent.Height, Width = width, WindowStartupLocation = WindowStartupLocation.Manual, Left = -32000, Top = -32000 };
-            window.Deactivated += (_, _) => { if (Host.Env("KEEP") == null) { closed = DateTime.UtcNow; window.Hide(); } };
+            window.Deactivated += (_, _) => { // Opened from outside, the panel can lose the front at once: it stays until the next click elsewhere.
+                if (Host.Env("KEEP") == null && (DateTime.UtcNow - opened).TotalMilliseconds > 500) { closed = DateTime.UtcNow; window.Hide(); } };
             window.PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape) window.Hide(); };
             window.SizeChanged += (_, _) => Place();
             window.SourceInitialized += (_, _) =>
@@ -34,7 +35,7 @@ public sealed class Flyout
                 Native.SetWindowLongPtr(h, Native.GWL_EXSTYLE, (IntPtr)((long)Native.GetWindowLongPtr(h, Native.GWL_EXSTYLE) | Native.WS_EX_TOOLWINDOW));
             };
         }
-        Rebuild(); window.Show(); Theme.Dress(window); Place(); window.Activate(); Native.SetForegroundWindow(new WindowInteropHelper(window).Handle);
+        opened = DateTime.UtcNow; Rebuild(); window.Show(); Theme.Dress(window); Place(); window.Activate(); Native.SetForegroundWindow(new WindowInteropHelper(window).Handle);
     }
     public void Hide() => window?.Hide();
     /// Call it when what is on show has changed. Not while a slider is being dragged.

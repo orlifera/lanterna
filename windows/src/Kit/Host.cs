@@ -27,7 +27,7 @@ public static class Host
         {
             only = new Mutex(true, $@"Local\{name}.app", out bool first);
             using var show = new EventWaitHandle(false, EventResetMode.AutoReset, $@"Local\{name}.show");
-            if (!first) { show.Set(); return 0; }
+            if (!first) { Native.AllowSetForegroundWindow(uint.MaxValue); show.Set(); return 0; }
         }
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown, ThemeMode = ThemeMode.System };
         app.DispatcherUnhandledException += (_, e) => { Log($"unhandled: {e.Exception}"); e.Handled = true; };

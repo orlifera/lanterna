@@ -67,7 +67,10 @@ function LikeAPerson([switch]$NoPanel) {
   Check 'starts with its real data folder' ((Until 20 { (Test-Path "$home1/log.txt") -and (Select-String -Path "$home1/log.txt" -Pattern 'started' -Quiet) }) -and -not $p.HasExited)
   Start-Sleep 2; $q = Start-Process $Exe -PassThru; $script:Started += $q
   Check 'a second copy gives way to the first' ($q.WaitForExit(15000) -and -not $p.HasExited)
-  if (-not $NoPanel) { Check 'and the first one shows itself' (Until 10 { [Win]::Of($p.Id) | Where-Object { [Win]::Title($_) -eq 'Lanterna' -and [Win]::OnScreen($_, 200) } }); Picture 'like-a-person' | Out-Null }
+  if (-not $NoPanel) {
+    Start-Sleep 3; Picture 'like-a-person' | Out-Null # late enough to see a panel that closes again at once
+    Check 'and the first one shows itself' ([bool]([Win]::Of($p.Id) | Where-Object { [Win]::Title($_) -eq 'Lanterna' -and [Win]::OnScreen($_, 200) }))
+  }
   $bad = Select-String -Path "$home1/log.txt" -Pattern 'unhandled|fatal'; Check 'no errors in its log' (-not $bad) "$bad"
   StopApp $p
 }

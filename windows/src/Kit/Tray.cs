@@ -34,9 +34,16 @@ public sealed class Tray : IDisposable
     void Draw()
     {
         int size = Math.Max(16, Forms.SystemInformation.SmallIconSize.Width) * 2;
-        var t = Ui.Glyph(glyph, size * 0.92, new SolidColorBrush(Theme.DarkTaskbar ? Colors.White : Color.FromRgb(20, 20, 20)));
-        t.Width = size; t.Height = size; t.TextAlignment = TextAlignment.Center;
-        var png = Shot.Render(t, 1);
+        // The shape itself, centred: drawn as text, symbols lose their top at this size.
+        var shape = new FormattedText(glyph, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface(Ui.Icons, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal), 100, Brushes.Black, 1).BuildGeometry(default);
+        var r = shape.Bounds; var visual = new DrawingVisual();
+        if (!r.IsEmpty) using (var c = visual.RenderOpen())
+        {
+            double k = Math.Min(size * 0.94 / Math.Max(r.Width, r.Height), size / 100.0);
+            c.PushTransform(new MatrixTransform(k, 0, 0, k, size / 2.0 - k * (r.X + r.Width / 2), size / 2.0 - k * (r.Y + r.Height / 2)));
+            c.DrawGeometry(new SolidColorBrush(Theme.DarkTaskbar ? Colors.White : Color.FromRgb(20, 20, 20)), null, shape);
+        }
+        var png = new RenderTargetBitmap(size, size, 96, 96, PixelFormats.Pbgra32); png.Render(visual);
         using var s = new System.IO.MemoryStream(); var e = new PngBitmapEncoder(); e.Frames.Add(BitmapFrame.Create(png)); e.Save(s); s.Position = 0;
         if (Host.CustomData is { } d) System.IO.File.WriteAllBytes(System.IO.Path.Combine(d, "tray.png"), s.ToArray()); // for the tests
         using var b = new Drawing.Bitmap(s); var old = handle; handle = b.GetHicon();
