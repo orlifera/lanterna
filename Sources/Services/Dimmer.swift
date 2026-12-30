@@ -42,7 +42,7 @@ import Observation
         if let front, front.processIdentifier != me, app != front { app = front }
         let want = store.state.dim(app: front?.bundleIdentifier, focusing: focusing)
         guard want > 0 || level > 0 else { return } // switched off: do no work at all
-        let all = want > 0 ? Pane.current() : [], target = front.flatMap { Pane.bright(in: all, app: $0.processIdentifier) }
+        let all = want > 0 ? Pane.onScreen() : [], target = front.flatMap { Pane.bright(in: all, app: $0.processIdentifier) }
         guard want > 0, let target else { fade(to: 0); return }
         if level == 0 { sheets.forEach { $0.orderFrontRegardless() } }
         if level == 0 || target.id != under || !Pane.isRight(all, under: target.id, mine: Set(sheets.map(\.windowNumber))) {
@@ -58,6 +58,11 @@ import Observation
         }, completionHandler: { MainActor.assumeIsolated { if self.level == 0 { self.sheets.forEach { $0.orderOut(nil) } } } })
     }
     #if DEBUG
-    var report: String { let l = Pane.current().filter { $0.layer == 0 }.map(\.id); return "level \(level) under \(under.flatMap { l.firstIndex(of: $0) } ?? -1) sheets \(sheets.map { l.firstIndex(of: $0.windowNumber) ?? -1 }) alpha \(sheets.map(\.alphaValue)) focusing \(focusing)" }
+    var report: String { let l = Pane.onScreen().filter { $0.layer == 0 }.map(\.id); return "level \(level) under \(under.flatMap { l.firstIndex(of: $0) } ?? -1) sheets \(sheets.map { l.firstIndex(of: $0.windowNumber) ?? -1 }) alpha \(sheets.map(\.alphaValue)) focusing \(focusing)" }
     #endif
+}
+
+extension Pane {
+    /// macOS gives places and sizes to any app. Titles and contents would need a permission, and are not read.
+    static func onScreen() -> [Pane] { read(CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []) }
 }

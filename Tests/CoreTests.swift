@@ -39,4 +39,12 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(try String(contentsOf: file.appendingPathExtension("damaged"), encoding: .utf8), "oops"); XCTAssertFalse(Store(folder: d).state.on)
         XCTAssertEqual(try FileManager.default.attributesOfItem(atPath: file.path)[.posixPermissions] as? Int, 0o600)
     }
+    func testAnEmptySettingsFileKeepsEveryDefault() throws { XCTAssertEqual(try JSONDecoder().decode(AppState.self, from: Data("{}".utf8)), AppState()) }
+    func testReadsTheWindowListOfMacOS() {
+        func w(_ id: Int, _ more: [String: Any] = [:]) -> [String: Any] { ["kCGWindowNumber": id, "kCGWindowOwnerPID": Int32(7), "kCGWindowLayer": 0, "kCGWindowBounds": ["X": 10, "Y": 20, "Width": 300, "Height": 200]].merging(more) { $1 } }
+        var lost = w(3); lost["kCGWindowBounds"] = nil
+        let l = Pane.read([w(1, ["kCGWindowAlpha": 0.5]), w(2), lost, w(4, ["kCGWindowBounds": ["X": 1]]), [:]])
+        XCTAssertEqual(l, [Pane(id: 1, pid: 7, layer: 0, frame: CGRect(x: 10, y: 20, width: 300, height: 200), alpha: 0.5), Pane(id: 2, pid: 7, layer: 0, frame: CGRect(x: 10, y: 20, width: 300, height: 200), alpha: 1)])
+    }
+    func testAFocusTimerWithoutDetailsIsNotRunning() { for t in [#"{"data":{"focus":{}}}"#, #"{"data":{"focus":{"running":true}}}"#, #"{"data":{"focus":{"endsAt":2000000}}}"#] { XCTAssertFalse(MensolaFocus.parse(Data(t.utf8)).active(at: Date(timeIntervalSince1970: 1)), t) } }
 }

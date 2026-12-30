@@ -3,11 +3,11 @@ import Foundation
 
 /// One window on the screen, in the order from front to back.
 struct Pane: Equatable {
-    var id: Int, pid: Int32, layer: Int, frame: CGRect, alpha = 1.0
+    var id: Int, pid: Int32, layer: Int, frame: CGRect, alpha: Double
 
-    /// macOS gives places and sizes to any app. Titles and contents would need a permission, and are not read.
-    static func current() -> [Pane] {
-        (CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []).compactMap { w in
+    /// Reads the window list as macOS describes it. Windows without a place or an owner are skipped.
+    static func read(_ list: [[String: Any]]) -> [Pane] {
+        list.compactMap { w in
             guard let id = w[kCGWindowNumber as String] as? Int, let pid = w[kCGWindowOwnerPID as String] as? Int32, let layer = w[kCGWindowLayer as String] as? Int,
                   let b = w[kCGWindowBounds as String] as? NSDictionary, let r = CGRect(dictionaryRepresentation: b) else { return nil }
             return Pane(id: id, pid: pid, layer: layer, frame: r, alpha: w[kCGWindowAlpha as String] as? Double ?? 1)
