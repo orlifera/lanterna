@@ -20,11 +20,11 @@ static class Program
         store = new(Host.DataFolder) { Problem = m => Host.Log("could not save: " + m) }; dimmer = new(store);
         if (Host.Env("SNAPSHOT") is { } path) { dimmer.Sample(); Shot.Save(Content(), 340, path); return; }
         dimmer.Start(); panel = new Flyout(340, Content);
-        var tray = new Tray(Lamp, Tip, panel.Toggle); store.Changed += () => tray.Set(Lamp, Tip);
+        var tray = new Tray(Lamp, Tip, panel.Toggle, faint: !store.State.On); store.Changed += () => tray.Set(Lamp, Tip, !store.State.On);
         if (!Messages.HotKey(Native.MOD_CONTROL | Native.MOD_ALT, Key.L, () => { store.Update(s => s with { On = !s.On }); if (panel.Open) panel.Rebuild(); })) Host.Log("Ctrl+Alt+L is taken by another program");
         if (Host.Env("PANEL") != null) panel.Show();
     }
-    static string Lamp => store.State.On ? "\uEA80" : "\uE82F";
+    const string Lamp = "\uEA80";
     static string Tip => store.State.On ? "Lanterna, on" : "Lanterna, off";
 
     static UIElement Content()

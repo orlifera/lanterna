@@ -13,11 +13,11 @@ public sealed class Tray : IDisposable
 {
     readonly Forms.NotifyIcon icon = new();
     readonly System.Windows.Threading.Dispatcher dispatcher = System.Windows.Threading.Dispatcher.CurrentDispatcher;
-    IntPtr handle; string glyph, text;
+    IntPtr handle; string glyph, text; bool faint;
 
-    public Tray(string glyph, string text, Action click, Func<Forms.ContextMenuStrip>? menu = null)
+    public Tray(string glyph, string text, Action click, Func<Forms.ContextMenuStrip>? menu = null, bool faint = false)
     {
-        this.glyph = glyph; this.text = text; Draw(); icon.Visible = true;
+        this.glyph = glyph; this.text = text; this.faint = faint; Draw(); icon.Visible = true;
         icon.MouseUp += (_, e) =>
         {
             if (e.Button == Forms.MouseButtons.Right && menu != null)
@@ -29,7 +29,8 @@ public sealed class Tray : IDisposable
         SystemEvents.UserPreferenceChanged += Look; Application.Current.Exit += (_, _) => Dispose();
     }
     void Look(object s, UserPreferenceChangedEventArgs e) => dispatcher.BeginInvoke(Draw);
-    public void Set(string glyph, string text) { if (glyph == this.glyph && text == this.text) return; this.glyph = glyph; this.text = text; Draw(); }
+    /// Faint is for an app that is switched off.
+    public void Set(string glyph, string text, bool faint = false) { if (glyph == this.glyph && text == this.text && faint == this.faint) return; this.glyph = glyph; this.text = text; this.faint = faint; Draw(); }
 
     void Draw()
     {
@@ -41,7 +42,7 @@ public sealed class Tray : IDisposable
         {
             double k = Math.Min(size * 0.94 / Math.Max(r.Width, r.Height), size / 100.0);
             c.PushTransform(new MatrixTransform(k, 0, 0, k, size / 2.0 - k * (r.X + r.Width / 2), size / 2.0 - k * (r.Y + r.Height / 2)));
-            c.DrawGeometry(new SolidColorBrush(Theme.DarkTaskbar ? Colors.White : Color.FromRgb(20, 20, 20)), null, shape);
+            c.DrawGeometry(new SolidColorBrush(Theme.DarkTaskbar ? Colors.White : Color.FromRgb(20, 20, 20)) { Opacity = faint ? 0.4 : 1 }, null, shape);
         }
         var png = new RenderTargetBitmap(size, size, 96, 96, PixelFormats.Pbgra32); png.Render(visual);
         using var s = new System.IO.MemoryStream(); var e = new PngBitmapEncoder(); e.Frames.Add(BitmapFrame.Create(png)); e.Save(s); s.Position = 0;
