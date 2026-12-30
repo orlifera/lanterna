@@ -4,6 +4,8 @@
 
 # Lanterna
 
+[![Tests](https://raw.githubusercontent.com/orlifera/lanterna/badges/tests.svg)](https://github.com/orlifera/lanterna/actions/workflows/tests.yml) [![Core coverage](https://raw.githubusercontent.com/orlifera/lanterna/badges/coverage.svg)](#tests) [![Version](https://raw.githubusercontent.com/orlifera/lanterna/badges/version.svg)](https://github.com/orlifera/lanterna/releases/latest)
+
 **Dims everything but the window you're using.**
 
 Native Swift, for macOS 26 and later on Apple silicon. No permissions needed.
@@ -38,3 +40,7 @@ Set `LANTERNA_DATA=/some/folder` to run with other settings than your own, and `
 `Sources/Core` decides how dark and behind which window, and is covered by `Tests`. `Sources/Services/Dimmer.swift` keeps the sheets in place. The reasons behind it all are in [docs/design.md](docs/design.md).
 
 Push a tag like `v1.0.0` and GitHub builds a release. `scripts/deploy-site.sh` then publishes `site/` with it. A build from `install.sh` contains the name on your certificate, so don't share it.
+
+## Tests
+
+GitHub runs the tests on every push. Core coverage is the share of lines in `Sources/Core`, the app's logic, that they run. Windows and calls to macOS are left out of that number.
