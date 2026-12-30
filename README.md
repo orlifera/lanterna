@@ -8,7 +8,7 @@
 
 **Dims everything but the window you're using.**
 
-Native Swift, for macOS 26 and later on Apple silicon. No permissions needed.
+Native Swift, for macOS 26 and later on Apple silicon. No permissions needed. There is a [version for Windows 11](docs/windows.md) too, in beta.
 
 <img src="docs/images/panel.webp" width="330" alt="The panel: a switch, the dimming level, and a second level for focus sessions">
 
@@ -25,6 +25,8 @@ Native Swift, for macOS 26 and later on Apple silicon. No permissions needed.
 
     brew install xcodegen
     ./scripts/install.sh         # build, sign with your own certificate if you have one, install
+
+For Windows, see [Lanterna for Windows](docs/windows.md).
 
 ## Privacy
 
