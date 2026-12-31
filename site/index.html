@@ -42,13 +42,15 @@
   footer { padding-block: 28px 40px; border-top: 1px solid var(--teal); font-size: 16px; } footer .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; } footer a { display: inline-flex; align-items: center; min-height: 44px; }
   @media (max-width: 760px) { .head, .two, .three { grid-template-columns: minmax(0, 1fr); } .head { padding-top: 44px; } .sec { padding-block: 64px; } .win { font-size: 12px; } .w3 span { font-size: 11px; } .win span { padding: 10px 12px; } .w1 { width: 66%; } .w2 { width: 56%; top: 24%; } .w3 { left: 12%; width: 72%; } }
   @media (prefers-reduced-motion: reduce) { .sheet { transition: none; } }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
+.badges a { display: block; line-height: 0; }
   @media (max-width: 600px) { footer span:last-of-type { flex-basis: 100%; } }
 </style>
 </head>
 <body>
 <main>
 <div class="wrap">
-  <section class="head"><h1>Light on the window you’re using</h1><div><p>Lanterna softly dims everything behind it. Switch windows and the light moves along.</p><a class="get" href="#install">Get Lanterna</a></div></section>
+  <section class="head"><h1>Light on the window you’re using</h1><div><p>Lanterna softly dims everything behind it. Switch windows and the light moves along.</p><a class="get" href="#install">Get Lanterna</a><p class="badges"><a href="https://github.com/orlifera/lanterna/actions/workflows/tests.yml"><img src="badges/tests.svg" alt="Tests, latest result" height="24"></a><a href="https://github.com/orlifera/lanterna#tests" title="The share of the app’s logic that the tests run. Windows and calls to macOS aren’t counted."><img src="badges/coverage.svg" alt="Test coverage of the app’s logic" height="24"></a><a href="https://github.com/orlifera/lanterna/releases/latest"><img src="badges/version.svg" alt="Latest version" height="24"></a></p></div></section>
   <div class="desk" id="desk" role="group" aria-label="A small desktop to try: click a window">
     <i class="hill"></i><i class="hill"></i>
     <button class="win w1" type="button" aria-pressed="true"><b>Dive notes</b><span>Entry from the small beach, wall on the left.

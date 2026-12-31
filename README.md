@@ -4,6 +4,8 @@
 
 # Lanterna
 
+[![Tests](https://raw.githubusercontent.com/orlifera/lanterna/badges/tests.svg)](https://github.com/orlifera/lanterna/actions/workflows/tests.yml) [![Core coverage](https://raw.githubusercontent.com/orlifera/lanterna/badges/coverage.svg)](#tests) [![Version](https://raw.githubusercontent.com/orlifera/lanterna/badges/version.svg)](https://github.com/orlifera/lanterna/releases/latest)
+
 **Dims everything but the window you're using.**
 
 Native Swift, for macOS 26 and later on Apple silicon. No permissions needed. There is a [version for Windows 11](docs/windows.md) too, in beta.
