@@ -20,11 +20,11 @@
   img { display: block; max-width: 100%; height: auto; } a { color: inherit; text-underline-offset: 3px; }
   h1, h2 { font-family: Marcellus, "Hoefler Text", Georgia, serif; font-weight: 400; margin: 0; line-height: 1.05; letter-spacing: -.01em; text-wrap: balance; }
   h1 { font-size: clamp(42px, 6vw, 80px); } h2 { font-size: clamp(34px, 4.4vw, 56px); } h3 { margin: 0; font-size: 19px; }
-  p { margin: 0; max-width: 60ch; text-wrap: pretty; } code { font: .86em ui-monospace, Menlo, monospace; overflow-wrap: anywhere; } .small { font-size: 15px; }
-  :focus-visible { outline: 3px solid #ffb48f; outline-offset: 3px; }
+  p { margin: 0; max-width: 60ch; text-wrap: pretty; } code { font: .86em ui-monospace, Menlo, monospace; overflow-wrap: anywhere; } .small { font-size: 16px; } .small code { font-size: .8em; }
+  :focus-visible { outline: 3px solid #ffb48f; outline-offset: 3px; } .paper :focus-visible { outline-color: #8f2a17; } .win:focus-visible { outline-color: #fff; box-shadow: 0 0 0 6px #16303a, 0 16px 40px rgb(0 0 0 / .35); }
   .wrap { max-width: 1160px; margin-inline: auto; padding-inline: 24px; }
   .head { display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px 64px; align-items: end; padding-block: 72px 44px; } .head p { font-size: 20px; }
-  .get { display: inline-block; background: var(--red); color: #fff; padding: 12px 22px; border-radius: 12px; font-weight: 600; text-decoration: none; margin-top: 20px; }
+  .get { display: inline-block; background: #cf4025; color: #fff; padding: 12px 22px; border-radius: 12px; font-weight: 600; text-decoration: none; margin-top: 20px; }
   /* A small desktop. Every window but the lit one lies under the sheet. */
   .desk { position: relative; height: clamp(400px, 58vw, 640px); border-radius: 20px; overflow: hidden; background: linear-gradient(#8fc0c4, #f3cfa8 62%, #e79c78); isolation: isolate; }
   .hill { position: absolute; inset: auto -5% -30%; height: 62%; border-radius: 50% 50% 0 0; background: #4f7f80; } .hill + .hill { inset: auto -30% -42% 30%; background: #2f5f66; }
@@ -39,9 +39,10 @@
   .two { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px 72px; align-items: center; } .two > div > * + * { margin-top: 18px; } .two > img { width: 330px; justify-self: center; border-radius: 16px; box-shadow: 0 20px 50px rgb(60 20 0 / .35); }
   .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 48px; margin-top: 38px; } .three p { margin-top: 6px; font-size: 17px; color: var(--mist); }
   ol { margin: 0; padding-left: 1.2em; } li + li { margin-top: 10px; }
-  footer { padding-block: 28px 40px; border-top: 1px solid var(--teal); font-size: 16px; } footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+  footer { padding-block: 28px 40px; border-top: 1px solid var(--teal); font-size: 16px; } footer .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; } footer a { display: inline-flex; align-items: center; min-height: 44px; }
   @media (max-width: 760px) { .head, .two, .three { grid-template-columns: minmax(0, 1fr); } .head { padding-top: 44px; } .sec { padding-block: 64px; } .win { font-size: 12px; } .w3 span { font-size: 11px; } .win span { padding: 10px 12px; } .w1 { width: 66%; } .w2 { width: 56%; top: 24%; } .w3 { left: 12%; width: 72%; } }
   @media (prefers-reduced-motion: reduce) { .sheet { transition: none; } }
+  @media (max-width: 600px) { footer span:last-of-type { flex-basis: 100%; } }
 </style>
 </head>
 <body>
@@ -81,7 +82,7 @@ nothing to commit, working tree clean</span></button>
     <li>Unzip the download and drag <b>Lanterna</b> into <b>Applications</b>.</li>
     <li>Open it. Your Mac will stop it, because Apple hasn’t checked this app. Click <b>Done</b>.</li>
     <li>Go to <b>System Settings, Privacy &amp; Security</b>, scroll down and click <b>Open Anyway</b>.</li>
-  </ol><p class="small">To check the download, run <code>shasum -a 256 ~/Downloads/Lanterna.zip</code>. It should print <code>SHA_PLACEHOLDER</code></p></div>
+  </ol><p class="small">To check the download, run <code>shasum <span style="white-space:nowrap">-a</span> 256 ~/Downloads/Lanterna.zip</code>. It should print <code>SHA_PLACEHOLDER</code></p></div>
 </div><div class="wrap" id="windows" style="margin-top:56px"><h3>On Windows 11, in beta</h3><p style="margin-top:8px">The same light, with Control, Alt and L to switch it. The taskbar stays bright. <a href="WINDOWS_URL/Lanterna-win-x64.zip">Download for Windows</a> (WINDOWS_MB MB), or <a href="WINDOWS_URL/Lanterna-win-arm64.zip">for a PC with an Arm chip</a>.</p>
 <p class="small" style="margin-top:8px">It passes its tests on a Windows machine at GitHub, but nobody has used it on a real PC yet. Unzip it and open Lanterna.exe. Windows will warn that it doesn’t know who made it: choose <b>More info</b>, then <b>Run anyway</b>.</p></div></section>
 </main>
